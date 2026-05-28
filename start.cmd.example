@@ -1,0 +1,18 @@
+@echo off
+setlocal
+
+REM Пример запуска локального прокси без пароля:
+REM - Windows можно указать прокси: 127.0.0.1:3128
+REM - Этот локальный прокси будет ходить во внешний прокси (upstream) с логином/паролем
+
+set LISTEN=127.0.0.1:3128
+set UPSTREAM=1.2.3.4:3128
+set UPSTREAM_AUTH=user:password
+
+REM Вариант 1: если python уже в PATH
+python "%~dp0simple_chain_proxy.py" --listen %LISTEN% --upstream %UPSTREAM% --upstream-auth %UPSTREAM_AUTH% --verbose
+
+REM Вариант 2: если нужен конкретный python.exe
+REM "C:\Path\To\Python\python.exe" "%~dp0simple_chain_proxy.py" --listen %LISTEN% --upstream %UPSTREAM% --upstream-auth %UPSTREAM_AUTH% --verbose
+
+endlocal
