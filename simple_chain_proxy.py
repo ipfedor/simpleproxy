@@ -573,7 +573,11 @@ def serve(
             file=sys.stderr,
         )
         while True:
-            client, addr = s.accept()
+            try:
+                client, addr = s.accept()
+            except KeyboardInterrupt:
+                print("Stopping (Ctrl+C).", file=sys.stderr)
+                return
             if verbose:
                 print(f"Accepted {addr[0]}:{addr[1]}", file=sys.stderr)
             t = threading.Thread(
