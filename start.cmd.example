@@ -1,18 +1,36 @@
 @echo off
-setlocal
+setlocal EnableExtensions
 
 REM Пример запуска локального прокси без пароля:
 REM - Windows можно указать прокси: 127.0.0.1:3128
 REM - Этот локальный прокси будет ходить во внешний прокси (upstream) с логином/паролем
 
-set LISTEN=127.0.0.1:3128
-set UPSTREAM=1.2.3.4:3128
-set UPSTREAM_AUTH=user:password
+set "LISTEN=127.0.0.1:3128"
+REM Upstream HTTP proxy (пример)
+set "UPSTREAM_HTTP=1.2.3.4:8080"
+set "UPSTREAM_HTTP_AUTH=user:password"
+
+REM Upstream SOCKS5 proxy (пример)
+set "UPSTREAM_SOCKS5=1.2.3.4:1080"
+set "UPSTREAM_SOCKS5_AUTH=user:password"
+
+if not defined UPSTREAM_HTTP (
+  echo UPSTREAM_HTTP is not set
+  exit /b 1
+)
+if not defined UPSTREAM_SOCKS5 (
+  echo UPSTREAM_SOCKS5 is not set
+  exit /b 1
+)
 
 REM Вариант 1: если python уже в PATH
-python "%~dp0simple_chain_proxy.py" --listen %LISTEN% --upstream %UPSTREAM% --upstream-auth %UPSTREAM_AUTH% --verbose
+REM --- Универсально: пробует SOCKS5, если нет/не работает -> HTTP
+python "%~dp0simple_chain_proxy.py" --listen "%LISTEN%" --upstream-type auto --upstream-http "%UPSTREAM_HTTP%" --upstream-socks5 "%UPSTREAM_SOCKS5%" --upstream-auth "%UPSTREAM_HTTP_AUTH%" --win-system-proxy --verbose
+
+REM --- Через upstream SOCKS5 proxy
+REM python "%~dp0simple_chain_proxy.py" --listen "%LISTEN%" --upstream-type socks5 --upstream-socks5 "%UPSTREAM_SOCKS5%" --upstream-auth "%UPSTREAM_SOCKS5_AUTH%" --verbose
 
 REM Вариант 2: если нужен конкретный python.exe
-REM "C:\Path\To\Python\python.exe" "%~dp0simple_chain_proxy.py" --listen %LISTEN% --upstream %UPSTREAM% --upstream-auth %UPSTREAM_AUTH% --verbose
+REM "C:\Path\To\Python\python.exe" "%~dp0simple_chain_proxy.py" --listen "%LISTEN%" --upstream-type http --upstream-http "%UPSTREAM_HTTP%" --upstream-auth "%UPSTREAM_HTTP_AUTH%" --verbose
 
 endlocal
